@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole{
+  ADMIN
+  USER
+}
+
+enum Difficulty{
+  EASY
+  MEDIUM
+  DIFFICULTY
+}
+
+model User { 
+  id    Int    @id @default(autoincrement()) 
+  email String @unique
+  name  String?
+  image String?
+  password String
+  role UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  problems Problem[]
+} 
+
+model Problem{
+  id    Int    @id @default(autoincrement())
+  title String
+  description String
+  difficulty Difficulty
+  tags String[]
+  // userId String
+  userId Int
+  example Json
+  Constraints String
+  hints String?
+  editorial String?
+  testcases Json
+  codeSnippet Json
+  referenceSolution Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId] , references: [id] , onDelete: Cascade)
+}
