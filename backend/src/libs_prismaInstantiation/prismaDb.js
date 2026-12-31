@@ -27,6 +27,11 @@ const dbCheck = async() =>
     }
 }
 dbCheck();
+
+
+// Prisma Client is an auto-generated, type-safe database **query builder** that provides APIs to perform CRUD operations on database models using JavaScript or TypeScript.
+
+
 // Now here's what happens:
 // 1. index.js imports authRoutes.js.
 // 2. authRoutes.js imports authController.js.

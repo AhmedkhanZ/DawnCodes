@@ -20,17 +20,17 @@ export const getJudge0LanguageId = (Language) => {
 }
 
 // submitting our currLangTestCases - BatchSubmission
-export const submitTestCases = async (currLangTestCases) => {
+export const submitTestCases = async (currLangTestCasesBatch) => {
     console.log("submitting tc's now............")
-    const submissions = currLangTestCases;
+    const submissions = currLangTestCasesBatch;
     const { data } = await axios.post(`${process.env.JUDGE0_API_URL}/submissions/batch?base64_encoded=false&wait=false`, { submissions }, {
-            headers: {
-                "X-Auth-Token": process.env.JUDGE0_AUTH_TOKEN
-            }
-        } )
-    // console.log("submission done!")
-    console.log("currLangTestCases is: ", data);
+        headers: {
+            "X-Auth-Token": process.env.JUDGE0_AUTH_TOKEN
+        }
+    })
 
+    // console.log("submission done!")
+    console.log("currLangTestCasesBatch is: ", data);
     return data;
 }
 
@@ -45,18 +45,17 @@ const stop = (t) => {
 // continuously ask Judge0-Server untill we get the result.
 export const pollOfTokens = async (arrayOfTokens) => {
     while (true) {
-        const {data} = await axios.get(`${process.env.JUDGE0_API_URL}/submissions/batch`,{
-            params:{
-                tokens:arrayOfTokens.join(","),
-                base64_encoded:false,
+        const { data } = await axios.get(`${process.env.JUDGE0_API_URL}/submissions/batch`, {
+            params: {
+                tokens: arrayOfTokens.join(","),
+                base64_encoded: false
             },
             headers: {
                 "X-Auth-Token": process.env.JUDGE0_AUTH_TOKEN
             }
-        
         })
 
-        const results = data.submissions;
+        const results = data.submissions; // data.submissions - Array of objects and each object is response for each token.
 
         const isAllDone = results.every((result) => {
             return result.status.id !== 1 && result.status.id !== 2
@@ -67,4 +66,15 @@ export const pollOfTokens = async (arrayOfTokens) => {
         await stop(1);
     }
 
+}
+
+export function getJudge0LanguageName(language_id)
+{
+    const language_Names = {
+        74 : "TypeScript",
+        63:"JavaScript",
+        71:"Python",
+        62:"Java"
+    }
+    return language_Names[language_id] || "Unknown";
 }

@@ -12,47 +12,131 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole{
+enum UserRole {
   ADMIN
   USER
 }
 
-enum Difficulty{
+enum Difficulty {
   EASY
   MEDIUM
   DIFFICULTY
 }
+// enum Status {
+//   ACCEPTED
+//   WRONG_ANSWER
+// }
 
-model User { 
-  id    Int    @id @default(autoincrement()) 
-  email String @unique
-  name  String?
-  image String?
-  password String
-  role UserRole @default(USER)
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  password  String
+  role      UserRole @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Because Prisma needs to understand the relationship in both directions.
+
+  // Think of it this way:
+  // - Problem.userId answers: Which user owns this problem?
+  // - User.problems answers: Which problems belong to this user?
+  // problems Problem[] is a virtual relation field. It is not an actual column in the PostgreSQL User table.
   problems Problem[]
-} 
+  submission    Submission[]
+  problemSolved ProblemSolved[]
+}
 
-model Problem{
-  id    Int    @id @default(autoincrement())
-  title String
-  description String
-  difficulty Difficulty
-  tags String[]
+model Problem {
+  id                String     @id @default(uuid())
+  title             String
+  description       String
+  difficulty        Difficulty
+  tags              String[]
   // userId String
-  userId Int
-  example Json
-  Constraints String
-  hints String?
-  editorial String?
-  testcases Json
-  codeSnippet Json
+  userId            String
+  example           Json
+  Constraints       String
+  hints             String?
+  editorial         String?
+  testcases         Json
+  codeSnippet       Json
   referenceSolution Json
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  //  Foreign Key :- user -> means points to parent table single record everytime.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // user → Prisma's name for accessing the associated User object.
+
+  submission Submission[]
+  solvedBy   ProblemSolved[]
+}
+
+model Submission {
+  id            String  @id @default(uuid())
+  userId        String
+  problemId     String
+  sourceCode    Json
+  language      String
+  stdin         String?
+  stdout        String?
+  stderr        String?
+  compileOutput String?
+  status        String // Accepted , wrong answer
+  memory        String?
+  time          String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId] , references: [id] , onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  testCases TestCaseResult[]
 }
+
+model TestCaseResult {
+  id            String  @id @default(uuid())
+  submissionId  String
+  testCase      Int     // to track testcases.
+  passed        Boolean
+  stdout        String?
+  expected      String
+  stderr        String?
+  compileOutput String?
+  status        String
+  memory        String?
+  time          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+}
+
+model ProblemSolved {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+}
+
+
+
+
+// A. User → Problem (one-to-many)
+// One admin can create many problems.
+// One problem has one author.
+
+// B. Problem → TestCase (one-to-many)
+// A problem can have multiple test cases.

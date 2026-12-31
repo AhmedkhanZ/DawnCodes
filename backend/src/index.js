@@ -2,6 +2,7 @@ import express from "express"
 import dotenv from "dotenv"
 import { authRoutes } from "./Routes/authRoutes.js";
 import problemRoutes  from "./Routes/problemRoutes.js"
+import { codeExecutionRoutes }  from "./Routes/codeExecutionRoutes.js"
 import cookieParser  from "cookie-parser"
 import axios from "axios";
 
@@ -19,6 +20,7 @@ app.get("/get",async (req, res) => {
 
 app.use("/api/v1/userAuth", authRoutes);
 app.use("/api/v1/problems", problemRoutes);
+app.use("/api/v1/code-execute", codeExecutionRoutes);
 
 app.listen(port, async () =>{
     console.log(`server is running on port ${port}`);

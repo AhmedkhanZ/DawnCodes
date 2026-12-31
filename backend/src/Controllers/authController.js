@@ -93,11 +93,11 @@ const loginController = async (req, res) => {
         console.log("token is: ", token);
         const cookieAge = 1000 * 60 * 60 * 24 * 7; //7Days
         res.cookie("jwt", token, {
-            // httpOnly: true,
-            // // sameSite:"strict",
+            httpOnly: true,
+            sameSite:"strict",
             // // sameSite:"lax",
-            // secure: process.env.NODE_ENV !== "production",
-            secure:false,
+            secure: process.env.NODE_ENV !== "production",
+            // secure:false,
             maxAge: cookieAge
         })
 
