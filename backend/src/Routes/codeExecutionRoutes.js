@@ -7,4 +7,4 @@ const codeExecutionRoutes = express.Router();
 codeExecutionRoutes.post("/",authMiddleware,codeExecutor)
 
 
-export { codeExecutionRoutes };
+export default codeExecutionRoutes ;
