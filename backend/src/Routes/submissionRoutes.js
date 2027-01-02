@@ -1,10 +1,14 @@
 import express from "express"
-import { authMiddleware } from "../middlewares/auth_middleware";
-const submissionRouter = express.Router();
+import { authMiddleware } from "../middlewares/auth_middleware.js";
+import {getAllSubmissions, getSubmissionsForProblem, getAllTheSubmissionsForProblem} from "../Controllers/submissionController.js"
 
-submissionRouter.get("/get-all-submissions", authMiddleware, getAllSubmissions)
-submissionRouter.get("/get-submissions/:problemId", authMiddleware, getSubmissionsForProblem)
-submissionRouter.get("/get-submissions-count/:problemId", authMiddleware, getAllTheSubmissionsForProblem)
+const submissionRoutes = express.Router();
 
-// export { submissionRouter };
-export default submissionRouter ;
+
+
+submissionRoutes.get("/get-all-submissions", authMiddleware, getAllSubmissions)
+submissionRoutes.get("/get-submissions/:problemId", authMiddleware, getSubmissionsForProblem)
+submissionRoutes.get("/get-submissions-count/:problemId", authMiddleware, getAllTheSubmissionsForProblem)
+
+export { submissionRoutes };
+// export default submissionRoutes ;

@@ -1,4 +1,4 @@
-import { prismaDb } from "../libs_prismaInstantiation/prismaDb";
+import { prismaDb } from "../libs_prismaInstantiation/prismaDb.js";
 
 // get all submission done by the currrent loggedin user.
 export const getAllSubmissions = async (req, res) => {
@@ -45,7 +45,7 @@ export const getSubmissionsForProblem = async (req, res) => {
     }
 }
 
-
+// count allSubmissions a problem has so far.
 export const getAllTheSubmissionsForProblem = async (req, res) => {
 
     try {

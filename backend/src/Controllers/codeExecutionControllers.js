@@ -82,11 +82,13 @@ export const codeExecutor = async (req, res) => {
                 time: detailedResults.some((r) => r.time) ? JSON.stringify(detailedResults.map((r) => r.time)) : null
             }
         })
-
         console.log("submitted code added in DB Successfully!")
+
         // Note:- above is for Submission-Table and below code is for ProblemSolved-Table
         // If ( allPassed == true ) then mark problem as solved by the current user.
-        if (allPassed) {
+        
+        if (allPassed) 
+        {
             await prismaDb.ProblemSolved.upsert({
                 where: {
                     userId_problemId: {
@@ -127,8 +129,8 @@ export const codeExecutor = async (req, res) => {
         await prismaDb.testCaseResult.createMany({
             data: testCaseResults
         })
-
         console.log("all testcases added in DB Successfully!")
+
         const submissionWithTestCase = await prismaDb.submission.findUnique({
             where: {
                 id: submittedCodeSubmission.id,
@@ -138,6 +140,7 @@ export const codeExecutor = async (req, res) => {
             }
         })
         console.log("submissionWithTestCase fetched successfully!")
+
         return res.status(200).json({
             success: true,
             message: "Code Executed Successfully!",
